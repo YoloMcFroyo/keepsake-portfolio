@@ -16,20 +16,34 @@
   </div></header>
   <main id="main-content" class="container page-main">
     <h1>Developer's Perspective</h1>
-    <p class="page-intro">This page documents how Keepsake is designed and built, including the decisions, changes, and problems encountered during development.</p>
-    <section class="content-section">
-      <h2>Project Setup</h2>
-      <p>The mobile app uses React Native and Expo. I set up the initial application, launched it on my iPhone, created a Supabase project, and established a GitHub workflow for development and code review.</p>
-    </section>
+    <p class="page-intro">The technical decisions, challenges, and development progress behind Keepsake.</p>
     <section class="content-section">
       <h2>Design and Architecture</h2>
-      <p>The design specification established the initial features, technology choices, and testing goals. This section will include diagrams and examples showing how the architecture changes as I build the app.</p>
+      <p>I chose React Native, Expo, and Supabase because they allowed me to build a mobile application without having to learn an entirely new technology stack. I had some experience with React through my ACM club work, and I wanted to use this project to strengthen that knowledge. React Native allows me to build reusable interface components and update them as application data changes.</p>
+      <p>Expo provides development tools and access to native device capabilities, such as selecting photos from the iPhone's photo library. Expo also lets me test the app on my phone without building a fully native iOS application from scratch. Supabase provides hosted PostgreSQL, authentication, and file storage. My previous SQL and PostgreSQL experience made it a natural choice for the backend, while its free tier allowed me to get started without paying for infrastructure.</p>
+      <h3>Application architecture</h3>
+      <figure class="artifact"><a href="./assets/architecture.png"><img src="./assets/architecture.png" alt="Original Keepsake design specification diagram connecting the iPhone interface, application logic, device capabilities, and Supabase authentication, database and storage."></a><figcaption>Initial architecture from my design specification. The diagram separates the mobile interface and application logic from the backend services. It describes the intended system, including components that are still being developed.</figcaption></figure>
+    </section>
+    <section class="content-section">
+      <h2>Building Moments</h2>
+      <p>I started by considering how I wanted someone to record and later revisit a memory. That helped me decide which information to collect and how to organize it. Instead of treating a memory as an isolated journal entry, I designed a Moment as the basic unit of a larger experience. The database design accounts for Moments that can stand alone or eventually be associated with Days and Trips.</p>
+      <p>I began implementing this design with a create-memory form and a database-backed scroll view. A Moment's record stores its descriptive information, while photos are stored separately and associated with the corresponding Moment. This separation allows the application to retrieve the record and its related media without storing the actual image inside the database row.</p>
+      <h3>From design to implementation</h3>
+      <div class="data-flow" aria-label="Simplified Moment data flow"><div>Create Memory form</div><span aria-hidden="true">↓</span><div>Moment record in PostgreSQL + associated photo in Storage</div><span aria-hidden="true">↓</span><div>Retrieve record and related media for the scroll view</div></div>
+      <p class="artifact-caption">This simplified flow summarizes the current save-and-retrieve process. The larger hierarchy of Days and Trips is part of the design and remains to be implemented in the user interface.</p>
+    </section>
+    <section class="content-section">
+      <h2>Authentication and Photo Storage</h2>
+      <p>Because Keepsake is intended to store personal memories, account separation is an important part of its design. I use Supabase authentication to identify the signed-in user and row-level security (RLS) policies to restrict access to database records based on ownership. Authentication establishes who the user is, while the access policies determine which records they are allowed to access.</p>
+      <p>I also use a private storage bucket for uploaded photos. The challenge was understanding how to associate files with a Moment and retrieve them for display without making the entire bucket public. I learned to request signed URLs for the associated files so the application can display them through temporary links. Storage permissions and database policies need to be evaluated separately, and I still need to test account isolation more thoroughly before treating the privacy controls as fully verified.</p>
+      <h3>Separating authentication and authorization</h3>
+      <div class="data-flow" aria-label="Simplified access control design"><div>Signed-in user</div><span aria-hidden="true">↓</span><div>Database RLS policies / Storage access policies</div><span aria-hidden="true">↓</span><div>Authorized record access and temporary photo URLs</div></div>
+      <p class="artifact-caption">This is a conceptual summary of the access-control approach, not a security audit or a claim that every permission has been tested.</p>
     </section>
     <section class="content-section">
       <h2>Next Steps</h2>
-      <p>I'll add implementation examples, testing results, and explanations of technical decisions as the project progresses.</p>
+      <p>My next priority is to associate saved Moments with geographic locations and display them as markers on the map. From there, I want to create the experience of moving through connected Moments so a user can retrace a day or trip in the order it happened. I also plan to have potential users try the available prototype and use their feedback to refine the experience.</p>
     </section>
-    <p class="draft-note">This is an initial draft of the technical portfolio.</p>
   </main>
   <footer class="site-footer"><div class="container footer-inner"><p>© <span id="current-year">2026</span> Alan Talavera-Cordova</p><a href="./index.html">Capstone</a></div></footer>
 </body>
